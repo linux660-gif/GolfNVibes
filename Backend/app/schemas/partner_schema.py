@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from pydantic import BaseModel, EmailStr
 
 
@@ -19,7 +17,6 @@ class PartnerResponse(PartnerBase):
 
 class PartnerCategory(BaseModel):
     name:str
-    create_at:datetime
 
 class PartnerCategoryResponse(BaseModel):
     id: int

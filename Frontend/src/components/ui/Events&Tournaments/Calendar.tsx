@@ -1,24 +1,28 @@
-import { useState } from "react";
-import {
-  EllipsisHorizontalIcon,
-  CalendarIcon,
-  MapPinIcon,
-  FlagIcon,
-  UserGroupIcon,
-  PlusIcon,
-  XCircleIcon,
-} from "@heroicons/react/24/outline";
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
+import { Avatar, AvatarGroup, AvatarGroupCounter } from "flowbite-react";
+import {  useState } from "react";
+import { FaCheck, FaEllipsisV, FaFilePdf } from "react-icons/fa";
+import {  CalendarCheck, CalendarClock,  MapIcon, Star } from "lucide-react";
+import { MdClose,  MdOutlineGolfCourse } from "react-icons/md";
+import { FaShare, FaTag } from "react-icons/fa6";
+import { UserGroupIcon } from "@heroicons/react/24/outline";
+
+import { useClickOutside } from "../../../hooks/useClickOutside";
+
+
+
+
 
 interface GolfEvent {
   id: string;
   title: string;
   host: string;
-  avatar: string;
+  placeholder: string;
   dateTime: string;
   course: string;
   spotsLeft: number;
+  totalSpots: number
 }
 
 const GOLF_EVENTS: GolfEvent[] = [
@@ -26,215 +30,351 @@ const GOLF_EVENTS: GolfEvent[] = [
     id: "1",
     title: "Phuket TakeOver 2026",
     host: "Phuket, Thailand",
-    avatar: "https://golfnvibes.com/uploads/media/images/galleryimage2.jpg",
+    placeholder: "PT",
     dateTime: "21st October - 28th October 2026",
     course: "Laguna Golf Phuket",
     spotsLeft: 0,
+    totalSpots:100,
   },
   {
     id: "2",
-    title: "Mediterranean Swing(Portugal.Marbella.Mallorca)",
+    title: "Mediterranean Swing",
     host: "",
-    avatar: "https://golfnvibes.com/uploads/media/images/galleryimage10.jpg",
+    placeholder: "MS",
     dateTime: "17th September - 26th September 2027",
     course: "Coming Soon",
     spotsLeft: 45,
+    totalSpots: 200,
   },
 
    {
     id: "3",
     title: "Turkey Golf Escape 22-29 April",
     host: "",
-    avatar: "https://golfnvibes.com/uploads/media/images/GalleryImage3.JPG",
+    placeholder: "TGE",
     dateTime: "22nd April - 29th April 2027",
     course: "Coming Soon",
-    spotsLeft: 45,
+    spotsLeft: 2,
+    totalSpots: 10,
   },
 ];
 
-type ValuePiece = Date | null;
-type Value = ValuePiece | [ValuePiece, ValuePiece];
 
-function AvailabilityBadge({ spotsLeft }: { spotsLeft: number }) {
-  if (spotsLeft === 0) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-red-600 bg-red-50 border border-red-200 px-3 py-1 rounded-full">
-        <XCircleIcon className="w-3.5 h-3.5" />
-        No Spots Left
-      </span>
-    );
+function AvailabilityBadge({ spotsLeft, totalSpots }:{spotsLeft:number, totalSpots:number}){
+
+   const item = [1,2,3,4,5,6];
+
+  if(spotsLeft === 0 && totalSpots>0){
+
+      return(
+        <div className="grid gap-2">
+          <div className="flex justify-between p-1 items-center">
+
+            <div className="flex gap-2 justify-center items-center ">
+              <FaTag className="text-[#F3B31A]" />
+              <p className="text-[#1f2937]">Spots Left</p>
+            </div>
+
+            <button className="bg-[#dd0b1e] border rounded-full items-center justify-center text-xs p-2 gap-1 flex">Full Booked</button>
+        </div>
+
+        <div className="flex justify-between items-center">
+          <AvatarGroup>
+             {item.map(() => (
+              <Avatar  rounded stacked/>
+            ))}
+              <AvatarGroupCounter total={totalSpots} href="#" />
+          </AvatarGroup>
+
+          <div className="items-center">
+            <p className="text-xs text-[#1f2937]">{totalSpots} of {totalSpots} Players Confirmed</p>
+          </div>
+
+        </div>
+
+        </div>
+      )
   }
 
-  if (spotsLeft <= 2) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
-        <UserGroupIcon className="w-3.5 h-3.5" />
-        {spotsLeft} {spotsLeft === 1 ? "spot" : "spots"} left
-      </span>
-    );
+  if(spotsLeft > 3){
+
+    const bookedSpots = totalSpots-spotsLeft
+
+    return(
+     <div className="grid gap-2">
+
+          <div className="flex justify-between p-1 items-center">
+
+            <div className="flex gap-2 justify-center items-center ">
+              <FaTag className="text-[#F3B31A]" />
+              <p className="text-[#1f2937]">Spots Left</p>
+            </div>
+
+            <button className="bg-[#008854] border rounded-full items-center justify-center text-xs p-2 gap-1 flex">{spotsLeft}<span>Spots</span></button>
+        </div>
+
+        <div className="flex justify-between items-center">
+          <AvatarGroup>
+              {item.map(() => (
+              <Avatar  rounded stacked/>
+            ))}
+              <AvatarGroupCounter total={bookedSpots-bookedSpots} href="#" />
+          </AvatarGroup>
+
+          <div className="items-center">
+            <p className="text-xs text-[#1f2937]">{bookedSpots} of {totalSpots} Players Confirmed</p>
+          </div>
+
+        </div>
+
+        </div>
+
+
+    )
+  }
+
+  if(spotsLeft <= 3 && totalSpots>0){
+
+    const bookedSpots = totalSpots-spotsLeft; 
+
+    return(
+     <div className="grid gap-2">
+          <div className="flex justify-between p-1 items-center">
+
+            <div className="flex gap-2 justify-center items-center ">
+              <FaTag className="text-[#F3B31A]" />
+              <p className="text-[#1f2937]">Spots Left</p>
+            </div>
+
+            <button className="bg-[#F3B31A] text-[#1f2937] border rounded-full items-center justify-center text-xs p-2 gap-1 flex">Only {spotsLeft}<span>Spots</span></button>
+        </div>
+
+        <div className="flex justify-between items-center">
+          <AvatarGroup>
+            {item.map(() => (
+              <Avatar  rounded stacked/>
+            ))}
+              <AvatarGroupCounter total={bookedSpots - item.length} href="#" />
+          </AvatarGroup>
+
+          <div className="items-center">
+            <p className="text-xs text-[#1f2937]">{bookedSpots} of {totalSpots} Players Confirmed</p>
+          </div>
+
+        </div>
+
+        </div>
+
+
+    )
   }
 
   return (
-    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0a4d30] bg-[#0a4d30]/10 border border-[#0a4d30]/20 px-3 py-1 rounded-full">
+    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1f2937] px-3 py-1 rounded-full">
       <UserGroupIcon className="w-3.5 h-3.5" />
-      Coming Soon
+      Spots are not yet Available  <a href="/ContactUs" className="text-blue-600 underline">Reserve?</a>
     </span>
-  );
+)
 }
 
-export default function EventCalendar({ id }: { id?: string }) {
-  const [value, onChange] = useState<Value>(new Date());
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+
+function PropertyBadge({title, text, Icon}:{title:string,text:string, Icon:React.ComponentType<{ className?: string }>}){
+
+  return(
+    <div className="grid gap-1 p-2 bg-[#FAECCC] rounded-lg ">
+
+      <div className="inline-flex gap-2  text-sm"> 
+
+        <Icon className="text-[#008854] h-5 w-5" />
+        <p className="text-[#1f2937] text-sm justify-center items-center"> {title}</p>
+
+      </div>
+
+      <p className="text-[#1f2937] text-xs">{text} </p>
+
+  </div>
+  )
+}
+
+
+function IncludeBadge({text}:{text:string}){
+
+  return(
+
+    <div className="bg-white p-2 flex gap-1 text-[#1f2937] text-xs rounded-full items-center justify-center">
+      <FaCheck className="text-[#008854] " />
+        <p className="text-xs">{text}</p>                    
+    </div>
+
+  )
+}
+
+function Button({text, Icon,background, color}:{text:string, Icon:React.ComponentType<{ className?: string }>, color: string , background:string}){
 
   return (
-    <div id={id} className="p-3 sm:p-6 lg:p-12 font-sans">
-      <div className="max-w-7xl mx-auto text-center mb-8 sm:mb-12">
-        <h2 className="mt-1 text-2xl sm:text-4xl font-serif font-bold tracking-tight text-black">
-          Events Calendar
-        </h2>
-        <div className="w-12 sm:w-16 h-0.5 bg-[#D4AF37] mx-auto my-2 sm:my-3" />
-        <p className="text-xs sm:text-sm text-zinc-700 max-w-xl mx-auto px-2">
-          Discover executive scrambles, match play challenges, and elite range
-          sessions.
-        </p>
-      </div>
+    <button className={`flex gap-3 w-1/2 items-center justify-center rounded-full text-xs bg-${background} text-${color} p-2 items-center`}>
+      <Icon className="h-4 w-5" />
+      {text}
+    </button>
+  )
+}
 
-      <div className="max-w-7xl mx-auto border border-[#D4AF37]/25 rounded-xl sm:rounded-2xl shadow-2xl bg-white p-4 sm:p-6 lg:p-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-          <div className="lg:col-span-7 flex flex-col space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-200">
-              <div className="flex items-center space-x-3">
-                <div className="p-2.5 bg-[#D4AF37]/10 rounded-xl border border-[#D4AF37]/30 text-[#D4AF37]">
-                  <FlagIcon className="w-5 h-5" />
+const currentDate = new Date(2026, 10, 20)
+
+
+function CalendarTileContent({date}:{date:Date}){
+
+  if(date === currentDate){
+    return(
+      <div>
+      <h1>hello1</h1>
+
+    </div>
+    
+    )
+  }
+
+  
+
+  return(
+    <div>
+      <h1>hello</h1>
+
+    </div>
+  )
+}
+
+
+
+export default function CalendarComponent(){
+
+  type ValuePiece = Date | null
+
+  type Value = ValuePiece | [ValuePiece, ValuePiece]
+
+  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+
+  const menuRef = useClickOutside(() => setIsMenuOpen(false));
+
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const [value, onChange] = useState<Value>(new Date())
+
+  const handleOnclick = (id: string|null) =>{
+      setIsMenuOpen(!isMenuOpen);
+      setSelectedId(id);
+  }
+
+
+
+
+  return(
+    <div className="lg:inline-flex grid bg-gray-100 rounded-lg m-2 items-center justify-center">
+      
+      <div>
+        <div className="grid gap-2">
+          {GOLF_EVENTS.map((item)=>(
+            <div key={item.id} className=" flex gap-3 justify-between items-center p-1 m-2">
+
+              <div className="flex  gap-4">
+                <div className="relative bg-white inline-flex items-center justify-center w-10 h-10 overflow-hidden bg-neutral-tertiary rounded-full">
+                  <span className="font-medium text-body text-[#008854]">{item.placeholder}</span>
                 </div>
-                <div>
-                  <h3 className="text-lg font-serif font-bold text-black tracking-wide flex items-center gap-2">
-                    Exclusive{" "}
-                    <span className="text-[#0a4d30] text-xs font-sans font-semibold px-2.5 py-0.5 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/30">
-                      Fixtures
-                    </span>
-                  </h3>
-                  <p className="text-xs text-zinc-500">
-                    Curated tee times and social rounds
-                  </p>
-                </div>
+
+                <div className="grid gap-1 items-center text-[#1f2937] ">
+                  <h6 className="text-sm "> Title: {item.title}</h6>
+                  <p className="text-xs"> Date: {item.dateTime}</p>
+                </div> 
+
               </div>
-            </div>
 
-            <div className="divide-y divide-gray-200">
-              {GOLF_EVENTS.map((event) => {
-                const isSoldOut = event.spotsLeft === 0;
-                return (
-                  <div
-                    key={event.id}
-                    className={`py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group ${
-                      isSoldOut ? "" : ""
-                    }`}
-                  >
-                    <div className="flex items-start space-x-4">
-                      <img
-                        src={event.avatar}
-                        alt={`${event.host} event photo`}
-                        loading="lazy"
-                        decoding="async"
-                        width={48}
-                        height={48}
-                        className="w-12 h-12 rounded-full object-cover border-2 border-[#D4AF37]/40 shadow-md shrink-0"
-                      />
+              <div ref={menuRef as React.RefObject<HTMLDivElement>}>
+                <FaEllipsisV onClick={() => handleOnclick(item.id)}  />
+              </div>
 
-                      <div className="space-y-1">
-                        <h4 className="text-sm font-semibold text-black group-hover:text-[#bd982e] transition-colors">
-                          {event.title}
-                        </h4>
-                        <p className="text-xs text-zinc-600">
-                          Host:{" "}
-                          <span className="text-zinc-700 font-medium">
-                            {event.host}
-                          </span>
-                        </p>
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs pt-1">
-                          <div className="flex items-center space-x-1.5 text-black">
-                            <CalendarIcon className="w-3.5 h-3.5 text-[#D4AF37]" />
-                            <span>{event.dateTime}</span>
-                          </div>
-                          <div className="flex items-center space-x-1.5 text-zinc-700">
-                            <MapPinIcon className="w-3.5 h-3.5 text-[#D4AF37]" />
-                            <span>{event.course}</span>
-                          </div>
-                        </div>
+              {isMenuOpen && selectedId===item.id && (
+                <div ref={menuRef as React.RefObject<HTMLDivElement>} className="fixed bg-[#1f2937] bottom-0 left-0 w-full h-1/2 z-30 rounded-lg p-4 overflow-scroll">
+                  <div className="flex gap-4 justify-end">
+                    <FaShare className="w-6 h-6 bg-white rounded-full p-1 text-[#1f2937] " />
+                    <MdClose onClick={() => handleOnclick(item.id)} className="w-6 h-6 bg-white rounded-full p-1 text-[#1f2937] " />
+
+                  </div>
+
+                  <div className="grid text-white gap-3 items-center pt-4">
+                    <div className="flex justify-between">
+                      <div className="grid">
+                        <h1>{item.title}</h1>
+                        <p className="text-xs">{item.dateTime}</p>
                       </div>
+
+                      <div className="inline-flex gap-1 items-center text-[#F3B31A]">
+                        <Star  />
+                        <p>4.6</p>
+                      </div>
+                  
                     </div>
 
-                    <div className="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100 relative">
-                      <AvailabilityBadge spotsLeft={event.spotsLeft} />
+                    <div className="flex gap-2">
+                      <button className="rounded-full text-xs bg-[#008854] p-2">Stableford</button>
+                      <button className="rounded-full text-xs  bg-[#008854]  p-2" >All Handicaps</button>
+                      <button className="rounded-full text-xs  bg-[#008854]  p-2">4 Rounds</button>
+                    </div>
 
-                      <button
-                        type="button"
-                        aria-label={`More options for ${event.title}`}
-                        aria-haspopup="menu"
-                        aria-expanded={openMenuId === event.id}
-                        onClick={() =>
-                          setOpenMenuId(
-                            openMenuId === event.id ? null : event.id,
-                          )
-                        }
-                        className="text-black hover:text-[#bd982e] transition-colors p-2 rounded-xl hover:bg-gray-100"
-                      >
-                        <EllipsisHorizontalIcon className="w-10 h-6" />
-                      </button>
 
-                      {openMenuId === event.id && (
-                        <div
-                          role="menu"
-                          className="absolute right-0 top-full mt-1 w-40 rounded-xl border border-gray-200 bg-white shadow-lg py-1 z-20"
-                        >
-                          <a
-                            role="menuitem"
-                            href={`#`}
-                            className="block px-4 py-2 text-xs text-zinc-700 hover:bg-gray-50"
-                          >
-                            Book
-                          </a>
+                    <div className="grid grid-cols-2 gap-4">
+            
+                      <PropertyBadge title="Host" text={item.host} Icon={MapIcon } />
 
-                          <a
-                            role="menuitem"
-                            href="#"
-                            className="block px-4 py-2 text-xs text-zinc-700 hover:bg-gray-50"
-                          >
-                            Set Reminder
-                          </a>
+                      <PropertyBadge title="Course" text={item.course} Icon={MdOutlineGolfCourse } />
+                
+                      <PropertyBadge title="Deadline" text={item.host} Icon={CalendarClock } />
 
-                          <a
-                            role="menuitem"
-                            href="/ContactUs"
-                            className="block px-4 py-2 text-xs text-zinc-700 hover:bg-gray-50"
-                          >
-                            Inquire
-                          </a>
-                        </div>
-                      )}
+                      <PropertyBadge title="Per Person" text="$1,500" Icon={MapIcon } />
+
+                    </div>  
+
+                    <div className="grid gap-3 p-2 rounded-lg bg-white">
+                        <AvailabilityBadge spotsLeft={item.spotsLeft} totalSpots={item.totalSpots} />
+                    </div> 
+
+                    <div className="grid gap-4">
+
+                     <p className="text-sm">Whats included</p>
+
+                      <div className="grid grid-cols-3 gap-3">
+                        <IncludeBadge text="Green Fees" />
+                        <IncludeBadge text="Green Fees" />
+                        <IncludeBadge text="Green Fees" />
+                      </div>
+
+                    </div>
+
+                    <div className="flex gap-3 w-full items-center justify-between p-1">
+                        <Button background="[#008854]" color="" Icon={CalendarCheck} text="Book" />
+                        <Button background="white" color="[#1f2937]" Icon={FaFilePdf} text="Internary" />
+                        {/* <Button background="[#F3B31A]" color="[#1f2937]" Icon={MdEmail} text="Inquire" />
+                        <Button background="[#FAECCC]" color="[#1f2937]" Icon={Share2} text="Share" /> */}
                     </div>
                   </div>
-                );
-              })}
             </div>
-          </div>
+          )}
 
-          <div className="lg:col-span-5 flex flex-col space-y-6 pt-6 lg:pt-0 lg:pl-8 lg:border-l lg:border-gray-200">
-            <div className="gnv-calendar">
-              <Calendar onChange={onChange} value={value} />
             </div>
+          ))}
 
-            <a
-              href="/ContactUs"
-              className="w-full py-3 px-6 rounded-xl bg-linear-to-r from-[#D4AF37] to-[#B89028] text-zinc-950 font-bold text-xs uppercase tracking-widest flex items-center justify-center space-x-2 transition-all duration-300 hover:brightness-110 active:scale-95 shadow-lg shadow-[#D4AF37]/20 focus-visible:ring-2 focus-visible:ring-[#0a4d30] focus-visible:ring-offset-2"
-            >
-              <PlusIcon className="w-4 h-4 stroke-3" />
-              <span>Inquire / Host Round</span>
-            </a>
-          </div>
         </div>
+
+      </div>
+
+       <div className="p-4 m-2">
+        <Calendar
+         onChange={onChange}
+         value={value}
+         minDate={new Date(2026,8,1)} 
+         tileContent = {CalendarTileContent}
+        
+        />
       </div>
     </div>
-  );
+  )
 }

@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     mpesa_base_url: str
     mpesa_consumer_key: str
     mpesa_consumer_secret: str
+    mpesa_password:str
+    mpesa_party_a: str
+    mpesa_party_b: str
+    mpesa_callback_url:str
+    mpesa_transaction_type:str
     paypal_base_url: str
     paypal_client_id: str
     paypal_client_secret: str
@@ -27,7 +32,7 @@ class Settings(BaseSettings):
     algorithm:str = "HS256"
     access_token_secret_key :str 
     access_token_expire_time_minutes:int = 10
-    model_config = SettingsConfigDict(env_file=".env")
+    model_config = SettingsConfigDict(env_file="Backend/.env")
 
 
     

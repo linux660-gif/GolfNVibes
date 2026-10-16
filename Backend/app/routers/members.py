@@ -1,5 +1,5 @@
 from app.auth import CurrentUser
-from fastapi import APIRouter, HTTPException, status, Request
+from fastapi import APIRouter, HTTPException, status, Request,BackgroundTasks
 from sqlalchemy import delete, select
 import logging
 from typing import List
@@ -19,7 +19,7 @@ email_service = EmailService()
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
 @limiter.limit("5/minute")
-async def create_member(request: Request, member: MemberCreateSchema):
+async def create_member(request: Request, member: MemberCreateSchema,background_tasks:BackgroundTasks):
     async with get_db() as db:
         result = await db.execute(
             select(MembersModel).where(MembersModel.email == member.email)
@@ -53,15 +53,14 @@ async def create_member(request: Request, member: MemberCreateSchema):
                     detail="Member creation failed",
                 )
 
-            try:
-                await email_service.send_membership_confirmation(
-                    email_to=member.email,
-                    club=club,
-                    full_name=member.full_name,
+            
+            background_tasks.add_task(
+                email_service.send_membership_confirmation,
+                email_to=member.email,
+                club=club,
+                full_name=member.full_name,
                 )
-                logger.info("Email Sent")
-            except Exception:
-                logger.exception("Failed to send Email")
+
             return {"message": "Member successfully created"}
 
         raise HTTPException(
@@ -81,7 +80,7 @@ async def get_members(request: Request, current_user:CurrentUser):
 
         if not members:
             logger.warning("Members list is Empty")
-            return []
+            return [""]
         logger.info("Members successfully Retrieved")
         return members
 

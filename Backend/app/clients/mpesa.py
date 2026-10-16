@@ -1,5 +1,8 @@
-from fastapi import HTTPException, status
+from datetime import datetime
+
 import httpx
+from fastapi import HTTPException, status
+
 from app.core.config import settings
 
 
@@ -42,19 +45,20 @@ class MpesaClient:
                 detail="Unable to connect to Mpesa.",
             )
 
-    async def initiate_stk_push(self, phone_number: str, amount: float|int):
+    async def initiate_stk_push(self, phone_number: str, amount: float|int, account_reference: str, transaction_desc: str) -> str:
         payload = {
-            "BusinessShortCode": settings.mpesa_business_shortcode,
-            "Password": settings.mpesa_password_hash,
+            "BusinessShortCode": settings.mpesa_short_code,
+            "Password": settings.mpesa_password,
             "CallBackURL":settings.mpesa_callback_url,
             "PhoneNumber": phone_number,
             "Amount": amount,
             "TransactionType": settings.mpesa_transaction_type,
-            "Timestamp": settings.mpesa_transaction_date,
+            "Timestamp": "20261007165819",
+            #"Timestamp": datetime.now().strftime("%Y%m%d%H%M%S"),
             "PartyA":settings.mpesa_party_a,
             "PartyB":settings.mpesa_party_b,
-            "AccountReference":settings.mpesa_account_reference,
-            "TransactionDesc": settings.mpesa_transaction_desc,
+            "AccountReference":account_reference,
+            "TransactionDesc": transaction_desc,
 
         }
 
@@ -81,11 +85,11 @@ class MpesaClient:
             except httpx.HTTPStatusError as e:
                 raise HTTPException(
                     status_code=status.HTTP_502_BAD_GATEWAY,
-                    detail=f"STK Push failed",
+                    detail=f"STK Push failed {e.response.text}",
                 )
 
-            except httpx.RequestError:
+            except httpx.RequestError as e:
                 raise HTTPException(
                     status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                    detail="Unable to connect to Mpesa.",
+                    detail=f"Unable to connect to Mpesa.{e}",
                 )

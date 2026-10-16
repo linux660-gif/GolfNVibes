@@ -3,7 +3,7 @@ from typing import List
 from fastapi import APIRouter, HTTPException, status, Request
 from sqlalchemy import select
 import logging
-import datetime
+
 
 
 from app.db.database import get_db
@@ -29,7 +29,7 @@ async def add_club(request: Request, clubSchema: ClubSchema,current_user:Current
         if not existing_club:
             try:
                 new_club = ClubModel(
-                    name=clubSchema.name, created_at=datetime.datetime.now()
+                    name=clubSchema.name
                 )
                 db.add(new_club)
                 await db.commit()
@@ -51,8 +51,9 @@ async def add_club(request: Request, clubSchema: ClubSchema,current_user:Current
 @limiter.limit("5/minute")
 async def get_club(request: Request):
     async with get_db() as db:
+
         result = await db.execute(select(ClubModel))
+
         existing_clubs = result.scalars().all()
-        if not existing_clubs:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+
         return existing_clubs

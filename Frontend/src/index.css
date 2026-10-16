@@ -3,6 +3,11 @@
 @source "../.flowbite-react/class-list.json";
 @plugin "tailwindcss-motion";
 @plugin "tailwindcss-intersect";
+@import url("https://googleapis.com");
+
+@theme {
+  --font-sans: 'Roboto', ui-sans-serif. system-ui, sans-serif;
+}
 .gnv-calendar .react-calendar {
   width: 100%;
   border: none;

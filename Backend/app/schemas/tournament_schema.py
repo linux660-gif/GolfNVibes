@@ -1,5 +1,7 @@
+from datetime import date
+
 from pydantic import BaseModel, EmailStr
-from sqlalchemy.orm import Mapped
+
 
 
 class TournamentBase(BaseModel):
@@ -7,7 +9,13 @@ class TournamentBase(BaseModel):
 
 
 class TournamentCreate(TournamentBase):
-    pass
+    name: str
+    date: date
+    location:str
+    description: str
+    stripe_product_id: str | None
+    amount: float
+    spots: int
 
 
 class TournamentUpdate(TournamentBase):
@@ -15,7 +23,13 @@ class TournamentUpdate(TournamentBase):
 
 
 class TournamentResponse(TournamentBase):
-    pass
+    name: str
+    date: date
+    location: str
+    description: str
+    amount: float
+    spots: int
+    tournament_reference: str
 
 
 class TournamentHost(BaseModel):

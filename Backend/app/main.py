@@ -27,6 +27,7 @@ from app.routers import (
     guest,
     destination,
     users,
+    payment
 )
 from app.db.database import Base, engine
 from app.core.config import settings
@@ -89,6 +90,7 @@ app.include_router(club.router)
 app.include_router(classification.router)
 #app.include_router(stripe.router)
 app.include_router(users.router)
+app.include_router(payment.router)
 
 
 @app.get("/")

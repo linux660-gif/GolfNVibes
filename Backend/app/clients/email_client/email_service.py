@@ -221,3 +221,6 @@ class EmailService:
         except Exception:
             logger.error("email not sent")
             return False
+
+
+    

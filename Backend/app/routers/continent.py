@@ -12,7 +12,7 @@ from app.main import limiter
 from app.auth import CurrentUser
 
 
-router = APIRouter(prefix="/api/v1/destination/continent", tags=["Continent"])
+router = APIRouter(prefix="/api/v1/trip/destination/continent", tags=["Continent"])
 logger = logging.getLogger(name=__name__)
 
 
@@ -51,14 +51,9 @@ async def add_continent(request: Request, ContinentSchema: ContinentSchema,curre
 @limiter.limit("5/minute")
 async def get_continents(request: Request):
     async with get_db() as db:
+
         result = await db.execute(select(ContinentModel))
 
         existing_continents = result.scalars().all()
-
-        if not existing_continents:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="No continents found",
-            )
 
         return existing_continents

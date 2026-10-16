@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, status, Request
+from fastapi import APIRouter, HTTPException, status, Request,BackgroundTasks
 import logging
 
 
@@ -16,7 +16,7 @@ email_service = EmailService()
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
 @limiter.limit(limit_value="5/hour")
-async def add_inquiry(request: Request, inquiry: InquiryCreate):
+async def add_inquiry(request: Request, inquiry: InquiryCreate,background_tasks:BackgroundTasks):
 
     async with get_db() as db:
         new_inquiry = InquiriesModel(
@@ -38,14 +38,12 @@ async def add_inquiry(request: Request, inquiry: InquiryCreate):
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail="Internal server error",
             )
-        try:
-            # await email_service.send_inquiry_email(email_to = messageschema.company_email, received_message= messageschema.message)
-            await email_service.send_inquiry_confirmation(
-                email_to=inquiry.email, full_name=inquiry.name, topic=inquiry.topic
+        
+        background_tasks.add_task(
+            email_service.send_inquiry_confirmation,
+            email_to=inquiry.email,
+            full_name=inquiry.name,
+            topic=inquiry.topic
             )
-            logger.info("Email Sent")
-
-        except Exception:
-            logger.exception("Failed to send confirmation email")
 
         return {"message": "Inquiry received successfully"}

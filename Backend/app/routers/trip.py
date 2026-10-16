@@ -1,5 +1,5 @@
 import datetime
-from fastapi import APIRouter, HTTPException, Request, status, Query
+from fastapi import APIRouter, HTTPException, Request, status, Query,BackgroundTasks
 from sqlalchemy import select, delete
 import logging
 from typing import Dict
@@ -27,7 +27,8 @@ bookingref = BookingReference()
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/hour")
-async def add_custom_trip(request: Request, trip: PlanTrip) -> Dict[str, str]:
+async def add_custom_trip(request: Request, trip: PlanTrip,background_tasks:BackgroundTasks) -> Dict[str, str]:
+
     async with get_db() as db:
 
         result = await db.execute(
@@ -44,12 +45,15 @@ async def add_custom_trip(request: Request, trip: PlanTrip) -> Dict[str, str]:
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Failed to Create: Trip already exists",
             )
+
         result = await db.execute(
             select(HotelCategory).where(HotelCategory.id == trip.hotel_id)
         )
+
         hotel_record = result.scalar_one_or_none()
 
         if not hotel_record:
+
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid Hotel Id"
             )
@@ -57,20 +61,29 @@ async def add_custom_trip(request: Request, trip: PlanTrip) -> Dict[str, str]:
         result = await db.execute(
             select(Destination).where(Destination.id == trip.destination_id)
         )
+
         destinantion_record = result.scalar_one_or_none()
+
         if not destinantion_record:
+
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid Destination Id"
             )
+
         result = await db.execute(
             select(Continent).where(Continent.id == trip.continent_id)
         )
+
         continent_record = result.scalar_one_or_none()
+
         if not continent_record:
+
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid Continent Id"
             )
+
         reference_number = bookingref.custom_trip_references()
+
         new_trip = TripModel(
             first_name=trip.first_name,
             last_name=trip.last_name,
@@ -97,33 +110,39 @@ async def add_custom_trip(request: Request, trip: PlanTrip) -> Dict[str, str]:
 
         try:
             db.add(new_trip)
+
             await db.commit()
+
             await db.refresh(new_trip)
 
             logger.info("Trip Created")
 
         except Exception:
+
             logger.exception("Database Error")
+
             await db.rollback()
+
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail="Internal Server Error",
             )
-        try:
-            destination = destinantion_record.name
-            await email_service.send_plan_trip_confirmation(
+
+        destination = destinantion_record.name
+
+        background_tasks.add_task(
+                email_service.send_plan_trip_confirmation,
                 start_date=trip.start_date,
                 end_date=trip.end_date,
                 reference=reference_number,
                 email_to=trip.email,
                 destination=destination,
                 first_name=trip.first_name,
-                second_name=trip.last_name,
-            )
-            logger.info("Email Sent")
-        except Exception:
-            logger.exception("Failed to send Email")
+                second_name=trip.last_name
+        )
+
         return {"message": "Trip Successfully Created"}
+
 
 
 @router.get("/", status_code=status.HTTP_200_OK, response_model=list[PlanTripResponse])

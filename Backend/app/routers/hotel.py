@@ -46,8 +46,9 @@ async def add_hotel(request: Request, HotelSchema: HotelSchema,current_user:Curr
 @limiter.limit("5/minute")
 async def get_hotel(request: Request):
     async with get_db() as db:
+
         result = await db.execute(select(HotelModel))
+
         existing_hotels = result.scalars().all()
-        if not existing_hotels:
-            return []
+
         return existing_hotels

@@ -23,16 +23,15 @@ logger = logging.getLogger(name=__name__)
 @limiter.limit("2/minute")
 async def add_destination(request: Request, destinationSchema: DestinationSchema,current_user: CurrentUser):
     async with get_db() as db:
-        result = await db.execute(
-            select(DestinationModel).where(
-                DestinationModel.name == destinationSchema.name
-            )
-        )
+
+        result = await db.execute(select(DestinationModel).where(DestinationModel.name == destinationSchema.name))
+
         existing_destination = result.scalars().all()
+
         if not existing_destination:
-            result = await db.execute(
-                select(Continent).where(Continent.id == destinationSchema.continent_id)
-            )
+
+            result = await db.execute(select(Continent).where(Continent.id == destinationSchema.continent_id))
+
             continent = result.scalar_one_or_none()
 
             if not continent:
@@ -73,11 +72,5 @@ async def get_destinations(
         )
 
         existing_destinations = result.scalars().all()
-
-        if not existing_destinations:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="No destinations found for this continent",
-            )
 
         return existing_destinations

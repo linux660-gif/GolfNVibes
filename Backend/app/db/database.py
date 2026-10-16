@@ -5,7 +5,7 @@ from app.core.config import settings
 
 SQLALCHEMY_DATABASE_URL = settings.database_url
 
-engine = create_async_engine(url=SQLALCHEMY_DATABASE_URL, echo=True, future = True)
+engine = create_async_engine(url=SQLALCHEMY_DATABASE_URL, future = True)
 
 AsyncSessionLocal = async_sessionmaker(bind=engine,class_=AsyncSession, expire_on_commit=False)
 

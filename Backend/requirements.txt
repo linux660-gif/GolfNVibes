@@ -8,6 +8,6 @@ slowapi
 fastapi-mail
 asyncpg
 pwdlib[argon2]
-jwt
+PyJWT
 uvicorn
 alembic

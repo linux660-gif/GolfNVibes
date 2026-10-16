@@ -34,6 +34,7 @@ class PayPalClient:
             )
 
             response.raise_for_status()
+
             logger.info("Access token generated")
 
             return response.json()["access_token"]

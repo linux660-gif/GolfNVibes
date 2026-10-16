@@ -10,8 +10,8 @@ from app.auth import  hash_password,verify_password,create_access_token,CurrentU
 
 router = APIRouter(prefix="/api/v1/users", tags=["Users"])
 
-@router.post("/")
-async def create_user(user: UserCreate, current_user:CurrentUser):
+@router.post("/", status_code=status.HTTP_201_CREATED)
+async def create_user(user: UserCreate):
     async with get_db() as db:
         result = await db.execute(select(Users).where(Users.email == user.email))
         existing_user = result.scalars().first()
@@ -43,7 +43,7 @@ async def get_users(current_user:CurrentUser):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="User does not exist")
         return users
 
-@router.post("/token", response_model=Token)
+@router.post("/token", response_model=Token, status_code=status.HTTP_200_OK)
 async def login(form_data: OAuth2PasswordRequestForm = Depends()):
     async with get_db() as db:
         result = await db.execute(select(Users).where(Users.email == form_data.username))

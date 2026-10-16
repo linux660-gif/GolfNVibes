@@ -41,8 +41,9 @@ async def add_guest(request:Request, GuestSchema:GuestSchema, current_user: Curr
 @limiter.limit("5/minute")
 async def get_guest(request:Request):
     async with get_db() as db:
+
         result = await db.execute(select(GuestModel))
+
         existing_guests = result.scalars().all()
-        if not existing_guests:
-             return []
+
         return existing_guests
