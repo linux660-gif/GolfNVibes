@@ -11,7 +11,11 @@ import { UserGroupIcon } from "@heroicons/react/24/outline";
 import { useClickOutside } from "../../../hooks/useClickOutside";
 
 
+import { differenceInCalendarDays } from 'date-fns';
 
+function isSameDay(a:Date, b:Date) {
+  return differenceInCalendarDays(a, b) === 0;
+}
 
 
 interface GolfEvent {
@@ -219,30 +223,30 @@ function Button({text, Icon,background, color}:{text:string, Icon:React.Componen
   )
 }
 
-const currentDate = new Date(2026, 10, 20)
+const datesToAddContentTo = [new Date(2026, 9, 21), new Date(2027, 8, 17), new Date(2027, 3, 22)];
 
+const events = ["Phuket","Mediterrian","Turkey"]
 
-function CalendarTileContent({date}:{date:Date}){
+function CalendarTileContent({date, view}:{date:Date, view:string}){
 
-  if(date === currentDate){
-    return(
-      <div>
-      <h1>hello1</h1>
+  if(view === 'month'){
 
-    </div>
-    
-    )
+    if(datesToAddContentTo.find(dDate => isSameDay(dDate,date))){
+       return (
+        <div>
+        {events.map(( key) => (
+          <span className="text-[#008854] text-sm">{key}</span>
+        ))}
+        </div>
+       )
+
+    }
+   
   }
 
-  
-
-  return(
-    <div>
-      <h1>hello</h1>
-
-    </div>
-  )
 }
+
+
 
 
 
@@ -360,8 +364,7 @@ export default function CalendarComponent(){
           )}
 
             </div>
-          ))}
-
+        ))}
         </div>
 
       </div>
