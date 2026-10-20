@@ -7,7 +7,7 @@ const GNVUpcomingTour = lazy(
 const GNVFeature = lazy(() => import("../components/ui/Home/Feature"));
 const GNVTournaments = lazy(() => import("../components/ui/Home/Tournaments"));
 const GNVSponsor = lazy(() => import("../components/ui/Home/Sponsor"));
-const GalleryHomePage = lazy(() => import("../components/ui/Home/Gallery"));
+// const GalleryHomePage = lazy(() => import("../components/ui/Home/Gallery"));
 const GNVTrips = lazy(() => import("../components/ui/Home/Trips"));
 const GNVDestination = lazy(() => import("../components/ui/Home/Destination"));
 const GNVNewsletter = lazy(() => import("../components/ui/Home/Newsletter"));
@@ -41,7 +41,7 @@ export default function Home() {
         <GNVSponsor />
       </Suspense>
 
-      <div className="relative h-150">
+      {/* <div className="relative h-150">
         <Suspense fallback={<SectionFallback minHeight="h-150" />}>
           <GalleryHomePage
             bend={1}
@@ -53,7 +53,7 @@ export default function Home() {
             scrollSpeed={2}
           />
         </Suspense>
-      </div>
+      </div> */}
 
       <Suspense fallback={<SectionFallback />}>
         <GNVTrips />

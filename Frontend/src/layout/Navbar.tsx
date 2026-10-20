@@ -1,118 +1,167 @@
-import { lazy, Suspense, useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import {
-  Button,
-  Navbar,
-  NavbarBrand,
-  NavbarCollapse,
-  NavbarLink,
-  NavbarToggle,
-} from "flowbite-react";
-import { useModal } from "../hooks/useModal";
+// import { lazy, Suspense, useEffect, useState } from "react";
 
-const EventPopup = lazy(() => import("../components/common/Modal"));
 
-const NAVBAR_ITEMS = [
-  { item: "Home", link: "/" },
-  { item: "About Us", link: "/About" },
-  { item: "Plan My Trip", link: "/GolfHolidays/PlanMyTrip" },
-  { item: "Events & Tournaments", link: "/Tournaments" },
-  { item: "The Club", link: "/Club" },
-  { item: "Gallery", link: "/Gallery" },
-  { item: "Partners", link: "/Partners" },
-  { item: "Contacts", link: "/ContactUs" },
+import {  AnimatePresence, motion } from 'motion/react'
+import { useNavigate } from "react-router-dom";
+import { AiOutlineClose, AiOutlineMenu, AiOutlineRight } from "react-icons/ai";
+import { useState } from 'react';
+import { useClickOutside } from '../hooks/useClickOutside';
+
+const navbarItems = [
+  { id: '1', item: "Home", link: "/" },
+  { id: '2', item: "About Us", link: "/About" },
+  { id: '3', item: "Plan My Trip", link: "/GolfHolidays/PlanMyTrip" },
+  { id: '4', item: "Events & Tournaments", link: "/Tournaments" },
+  { id: '5', item: "The Club", link: "/Club" },
+  { id: '6', item: "Gallery", link: "/Gallery" },
+  { id: '7', item: "Partners", link: "/Partners" },
+  { id: '8', item: "Contacts", link: "/ContactUs" },
 ];
 
-export default function LayoutNavbar() {
-  const { isOpen, openModal, closeModal } = useModal();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const location = useLocation();
+const modalVariants = {
+  hidden: {
+    y: '-1px'
+  },
+  visible: {
+    y: 0,
+    transition: {
+      type: 'tween',
+      duration: 0.3
+    },
+  },
+  exit: {
+    y: '-1px',
+    transition: {
+      type: 'tween',
+      duration: 0.2,
+      delay: 0.1
+    }
+  }
+};
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+const navLinkVariants ={
+  hidden: {
+    opacity: 0,
+    y: '50%',
+  },
 
-  return (
-    <>
-      <Navbar
-        fluid
-        rounded={false}
-        className={`fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300 border-none px-4 sm:px-6 xl:px-10 text-white! ${
-          isScrolled ? "bg-[#0a4d30]! shadow-lg py-3" : "bg-transparent! py-5"
-        }`}
-      >
-        <Link to="/">
-          <NavbarBrand className="min-w-0 flex items-center">
-            <img
-              src="https://golfnvibes.com/uploads/media/images/logo.png"
-              className="mr-2 h-8 w-auto rounded-full sm:h-10"
-              alt="GNV Logo"
-              loading="eager"
-              decoding="async"
-              width={40}
-              height={40}
-            />
-            <span className="truncate whitespace-nowrap text-lg font-semibold sm:text-xl text-white">
-              Golf <span className="text-[#bd982e]">N </span> Vibes
-            </span>
-          </NavbarBrand>
-        </Link>
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.5,
+      ease: 'easeOut'
+    }
 
-        <div className="flex items-center gap-2 md:order-2 shrink-0">
-          <Button
-            onClick={openModal}
-            className={`hidden cursor-pointer sm:inline-flex hover:bg-white/90 text-white border-none text-xs xl:text-sm font-bold shadow-sm transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-white ${
-              isScrolled ? "bg-white! text-black!" : "bg-[#046307]!"
-            }`}
-          >
-            Phuket Take Over
-          </Button>
-          <NavbarToggle className="text-white! hover:bg-white/10 focus:ring-0 md:hidden" />
-        </div>
+  },
 
-        <NavbarCollapse className="w-full md:w-auto md:order-1 md:flex md:justify-center">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-center gap-1 md:gap-1 lg:gap-3 xl:gap-5 mt-4 md:mt-0 p-4 md:p-0 bg-[#0a4d30] md:bg-transparent rounded-2xl shadow-xl md:shadow-none border border-white/10 md:border-none">
-            {NAVBAR_ITEMS.map((navItem) => {
-              const isActive = location.pathname === navItem.link;
-              return (
-                <NavbarLink
-                  key={navItem.item}
-                  as={Link}
-                  {...({ to: navItem.link } as { to: string })}
-                  active={isActive}
-                  className={`py-2 px-3 rounded-lg font-medium transition-colors text-sm xl:text-base whitespace-nowrap ${
-                    isActive
-                      ? "text-[#bd982e]! font-bold md:bg-transparent! lg:bg-transparent!"
-                      : "text-white! hover:text-[#bd982e]! hover:bg-white/5 md:hover:bg-transparent"
-                  }`}
-                >
-                  {navItem.item}
-                </NavbarLink>
-              );
-            })}
+  exit: {
+    opacity: 0,
+    y: '50%',
 
-            <div className="mt-3 flex flex-col gap-2 border-t border-white/20 pt-3 md:hidden">
-              <Button
-                onClick={openModal}
-                className="w-full cursor-pointer text-black border-none bg-white! font-bold hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-[#0a4d30]"
-              >
-                Phuket Take Over
-              </Button>
-            </div>
-          </div>
-        </NavbarCollapse>
-      </Navbar>
+    transition: {
+      duration: 0.2,
+      ease: 'easeOut'
 
+    }
+  }
+};
+
+
+export default function Navbar(){
+
+  
+  const navigate = useNavigate();
+  const [isOpen, setIsOpen] = useState(false)
+  const [isScrolled, setIsScrolled] = useState(false)
+  const ref = useClickOutside(() => setIsOpen(false))
+
+
+  const handleScroll = () => {
+    setIsScrolled(true)
+  }
+  window.addEventListener('scroll', handleScroll)
+  return(
+    <nav className={`fixed md:bg-[#025938]  md:dark:bg-[#1A2E26] md:mt-2 p-2 md:rounded-full flex  justify-between content-baseline gap-8 items-center z-50 top-0 md:w-auto w-full ${isScrolled || isOpen ? "dark:bg-[#1A2E26] bg-[#025938]":""} `}>
+      <div>
+        <a href='/'>
+        <img
+        src="https://golfnvibes.com/uploads/media/images/logo.png"
+        className="h-10 w-auto rounded-full "
+        alt="GNV Logo"
+        loading="eager"
+        decoding="async"
+        width={40}
+        height={40}
+        />
+        </a>
+        
+      </div>
+
+      <div className="hidden md:flex gap-6 justify-between items-center perspective-distant">
+        {navbarItems.map((navItem) =>{
+          const isSelected = location.pathname === navItem.link;
+
+         return (
+          <a href={navItem.link}>
+          <button  key={navItem.id} onClick={() => navigate(navItem.link)}  className={`relative hover:cursor-pointer font-medium transition focus:outline-none  text-sm  p-1 tracking-wide ${isSelected ? 'text-[#1A2E26] items-center p-2' : 'text-[#FFFFFF]'}`}>
+             {isSelected &&(
+                <motion.div
+                className="absolute justify-center inset-0 bg-white rounded-4xl -z-10"
+                  layoutId="active-tab"
+                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                />
+            )}
+            {navItem.item}
+          </button>
+          </a>
+         
+        )})}
+
+      </div>
+
+      <button className="z-10 hidden md:block items-center p-2 bg-[#1f2937] dark:bg-[#C5A038] rounded-full text-[#F9FBF8]">
+        <a className="text-xs">Book a trip</a>
+      </button>
+
+      <div onClick={() => setIsOpen(!isOpen)} className='relative md:hidden justify-between'>
+        {isOpen ? (
+          <AiOutlineClose className='text-white h-10 w-7' />
+        ) : (
+          <AiOutlineMenu className='text-white h-10 w-7' />
+        )
+          }     
+      </div>
+
+     <AnimatePresence>
       {isOpen && (
-        <Suspense fallback={null}>
-          <EventPopup onClose={closeModal} />
-        </Suspense>
-      )}
-    </>
-  );
+        <motion.div ref={ref } variants={modalVariants} initial='hidden' animate='visible' exit='exit' className='absolute p-4 grid gap-2 md:hidden bg-[#025938] dark:bg-[#1A2E26] top-13 w-full left-0 right-0'> 
+          <div className='grid gap-4 items-center p-2'>
+          {navbarItems.map((navItem) => {
+            return(
+              
+              <motion.nav variants={navLinkVariants}  initial='hidden' animate='visible' exit='exit' className='text-left text-white grid gap-2'>
+                <a href={navItem.link}>
+                <div  className='flex justify-between'>
+                  <p>{navItem.item}</p>
+                  <AiOutlineRight />
+                </div>
+                </a> 
+                <hr className='text-gray-400 font-light' />
+              </motion.nav>
+            )
+          })}
+          </div>
+
+        </motion.div>
+      )
+
+      }
+      </AnimatePresence>
+
+    
+
+
+    </nav>
+  )
 }

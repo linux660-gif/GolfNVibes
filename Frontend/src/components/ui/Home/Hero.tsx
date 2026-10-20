@@ -18,11 +18,11 @@ export default function GNVHero() {
           aria-hidden="true"
         >
           <source
-            src="https://golfnvibes.com/uploads/media/videos/hero.webm"
+            src="https://golfnvibes.com/uploads/media/videos/ero.webm"
             type="video/webm"
           />
           <source
-            src="https://golfnvibes.com/uploads/media/videos/hero.mp4"
+            src="https://golfnvibes.com/uploads/media/videos/ero.mp4"
             type="video/mp4"
           />
         </video>

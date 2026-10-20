@@ -9,8 +9,8 @@ const TRIPS = [
       "Spend your mornings hacking it out on Gary Player’s coastal links and your nights exploring the vibrant, neon-lit souks and luxury rooftop lounges of Morocco.",
     location: "El Jadida & Marrakech, Morocco",
     posterURL: "https://golfnvibes.com/uploads/media/images/trip1.JPG",
-    videoUrl: "https://golfnvibes.com/uploads/media/videos/intt(1).mp4",
-    webmformat: "https://golfnvibes.com/uploads/media/videos/intt(1).webm",
+    videoUrl: "https://golfnvibes.com/uploads/media/videos/into(1).mp4",
+    webmformat: "https://golfnvibes.com/uploads/media/videos/intt(1).webom",
   },
   {
     id: "trip-2",
@@ -20,8 +20,8 @@ const TRIPS = [
     location: "Hua Hin, Thailand",
     rating: 4.9,
     posterURL: "https://golfnvibes.com/uploads/media/images/trip2.JPG",
-    videoUrl: "https://golfnvibes.com/uploads/media/videos/limurucowboy.mp4",
-    webmformat: "https://golfnvibes.com/uploads/media/videos/limurucowboy.webm",
+    videoUrl: "https://golfnvibes.com/uploads/media/videos/limurucow1boy.mp4",
+    webmformat: "https://golfnvibes.com/uploads/media/videos/limuruco1wboy.webm",
     reviews: 378,
   },
   {
@@ -32,8 +32,8 @@ const TRIPS = [
     location: "Vipingo Ridge, Kenya",
     rating: 4.7,
     posterURL: "https://golfnvibes.com/uploads/media/images/trip3.JPG",
-    videoUrl: "https://golfnvibes.com/uploads/media/videos/dinner2.mp4",
-    webmformat: "https://golfnvibes.com/uploads/media/videos/dinner2.webm",
+    videoUrl: "https://golfnvibes.com/uploads/media/videos/dinne1r2.mp4",
+    webmformat: "https://golfnvibes.com/uploads/media/videos/dinne1r2.webm",
     reviews: 259,
   },
   {

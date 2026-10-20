@@ -8,21 +8,4 @@
 @theme {
   --font-sans: 'Roboto', ui-sans-serif. system-ui, sans-serif;
 }
-.gnv-calendar .react-calendar {
-  width: 100%;
-  border: none;
-  font-family: inherit;
-}
-.gnv-calendar .react-calendar__tile--active {
-  background: #0a4d30 !important;
-  color: white;
-  border-radius: 0.5rem;
-}
-.gnv-calendar .react-calendar__tile:hover {
-  background: #d4af3733;
-  border-radius: 0.5rem;
-}
-.gnv-calendar .react-calendar__navigation button:hover {
-  background: #d4af3733;
-  border-radius: 0.5rem;
-}
+

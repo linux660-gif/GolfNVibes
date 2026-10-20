@@ -129,7 +129,7 @@ export default function HostEventForm() {
         viewport={{ once: true }}
         transition={{ duration: 0.6, delay: 0.2 }}
       >
-        <div className="relative rounded-2xl bg-gray-300 border border-[#D4AF37]/30 p-8 shadow-2xl backdrop-blur-md">
+        <div className="relative rounded-2xl bg-white border border-[#D4AF37]/30 p-8 shadow-2xl backdrop-blur-md">
           <div className="absolute top-0 right-0 w-32 h-32 bg-[#D4AF37]/10 rounded-full blur-3xl pointer-events-none" />
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div>
@@ -151,7 +151,7 @@ export default function HostEventForm() {
                   required
                   {...register("full_name")}
                   placeholder="e.g. Lord Alexander Wright"
-                  className="w-full rounded-lg px-3.5 py-2.5 text-xs bg-white text-black border border-zinc-800 focus:border-[#D4AF37] focus:outline-none focus:ring-1 focus:ring-[#D4AF37] transition duration-200"
+                  className="w-full rounded-lg px-3.5 py-2.5 text-xs bg-white text-black border border-zinc-800 focus:border-[#008854] focus:outline-none focus:ring-1 focus:ring-[#008854] transition duration-200"
                 />
                 {errors.full_name && (
                   <p className={errorclass}>{errors.full_name.message}</p>
@@ -167,7 +167,7 @@ export default function HostEventForm() {
                     {...register("email")}
                     required
                     placeholder="alexander@company.com"
-                    className="w-full rounded-lg px-3.5 py-2.5 text-xs bg-white text-black border border-zinc-800 focus:border-[#D4AF37] focus:outline-none focus:ring-1 focus:ring-[#D4AF37] transition duration-200"
+                    className="w-full rounded-lg px-3.5 py-2.5 text-xs bg-white text-black border border-zinc-800 focus:border-[#008854] focus:outline-none focus:ring-1 focus:ring-[#008854] transition duration-200"
                   />
                   {errors.email && (
                     <p className={errorclass}>{errors.email.message}</p>
@@ -182,7 +182,7 @@ export default function HostEventForm() {
                     type="text"
                     {...register("company")}
                     placeholder="e.g. Sterling Capital"
-                    className="w-full rounded-lg px-3.5 py-2.5 text-xs bg-white text-black border border-zinc-800 focus:border-[#D4AF37] focus:outline-none focus:ring-1 focus:ring-[#D4AF37] transition duration-200"
+                    className="w-full rounded-lg px-3.5 py-2.5 text-xs bg-white text-black border border-zinc-800 focus:border-[#008854] focus:outline-none focus:ring-1 focus:ring-[#008854] transition duration-200"
                   />
                   {errors.company && (
                     <p className={errorclass}>{errors.company.message}</p>
@@ -206,7 +206,7 @@ export default function HostEventForm() {
                       errors.classification_id ? "classification_id-error" : undefined
                     }
                     {...register("classification_id")}
-                    className="w-full cursor-pointer rounded-lg border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-black transition duration-200 focus:border-[#D4AF37] focus:outline-none focus:ring-1 focus:ring-[#D4AF37] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-full cursor-pointer rounded-lg border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-black transition duration-200 focus:border-[#008854] focus:outline-none focus:ring-1 focus:ring-[#008854] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <option value="">
                       {classificationLoading
@@ -240,7 +240,7 @@ export default function HostEventForm() {
                       errors.guest_id ? "guest_id-error" : undefined
                     }
                     {...register("guest_id")}
-                    className="w-full cursor-pointer rounded-lg border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-black transition duration-200 focus:border-[#D4AF37] focus:outline-none focus:ring-1 focus:ring-[#D4AF37] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-full cursor-pointer rounded-lg border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-black transition duration-200 focus:border-[#008854] focus:outline-none focus:ring-1 focus:ring-[#008854] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <option value="">
                       {guestsLoading
@@ -253,12 +253,6 @@ export default function HostEventForm() {
                       </option>
                     ))}
                   </select>
-                  {guestError && (
-                    <p role="alert" className={errorclass}>
-                      {guestError} Please refresh the page to try
-                      again.
-                    </p>
-                  )}
                   {errors.guest_id && (
                     <p className={errorclass}>
                       {errors.guest_id.message}
@@ -276,7 +270,7 @@ export default function HostEventForm() {
                   rows={3}
                   {...register("vision")}
                   placeholder="Mention preferred dates, target destinations, or custom hospitality requests..."
-                  className="w-full rounded-lg px-3.5 py-2.5 text-xs bg-white text-black border border-zinc-800 focus:border-[#D4AF37] focus:outline-none focus:ring-1 focus:ring-[#D4AF37] transition duration-200 resize-none"
+                  className="w-full rounded-lg px-3.5 py-2.5 text-xs bg-white text-black border border-zinc-800 focus:border-[#008854] focus:outline-none focus:ring-1 focus:ring-[#008854] transition duration-200 resize-none"
                 />
                 {errors.vision && (
                   <p className={errorclass}>{errors.vision.message}</p>
@@ -288,7 +282,7 @@ export default function HostEventForm() {
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.98 }}
               type="submit"
-              className="w-full py-3 px-6 rounded-xl bg-white text-zinc-950 font-bold text-xs uppercase tracking-widest flex items-center justify-center space-x-2 transition-all duration-300 hover:brightness-110 shadow-lg shadow-[#D4AF37]/20"
+              className="w-full py-3 px-6 rounded-xl bg-[#1f2937] text-white font-bold text-xs uppercase tracking-widest flex items-center justify-center space-x-2 transition-all duration-300 hover:brightness-110 shadow-lg shadow-[#D4AF37]/20"
             >
               <span>Request Event Consultation</span>
               <ArrowRightIcon className="w-3.5 h-3.5 stroke-[2.5]" />

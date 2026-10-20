@@ -1,4 +1,4 @@
-import Calendar from "react-calendar";
+//import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import { Avatar, AvatarGroup, AvatarGroupCounter } from "flowbite-react";
 import {  useState } from "react";
@@ -7,15 +7,12 @@ import {  CalendarCheck, CalendarClock,  MapIcon, Star } from "lucide-react";
 import { MdClose,  MdOutlineGolfCourse } from "react-icons/md";
 import { FaShare, FaTag } from "react-icons/fa6";
 import { UserGroupIcon } from "@heroicons/react/24/outline";
+import { motion } from "motion/react"
 
 import { useClickOutside } from "../../../hooks/useClickOutside";
 
 
-import { differenceInCalendarDays } from 'date-fns';
 
-function isSameDay(a:Date, b:Date) {
-  return differenceInCalendarDays(a, b) === 0;
-}
 
 
 interface GolfEvent {
@@ -216,45 +213,20 @@ function IncludeBadge({text}:{text:string}){
 function Button({text, Icon,background, color}:{text:string, Icon:React.ComponentType<{ className?: string }>, color: string , background:string}){
 
   return (
-    <button className={`flex gap-3 w-1/2 items-center justify-center rounded-full text-xs bg-${background} text-${color} p-2 items-center`}>
+    <button className={`flex gap-2 p-1 w-1/2 hover:cursor-pointer items-center justify-center rounded-full text-xs bg-${background} text-${color} p-2 items-center`}>
       <Icon className="h-4 w-5" />
       {text}
     </button>
   )
 }
 
-const datesToAddContentTo = [new Date(2026, 9, 21), new Date(2027, 8, 17), new Date(2027, 3, 22)];
-
-const events = ["Phuket","Mediterrian","Turkey"]
-
-function CalendarTileContent({date, view}:{date:Date, view:string}){
-
-  if(view === 'month'){
-
-    if(datesToAddContentTo.find(dDate => isSameDay(dDate,date))){
-       return (
-        <div>
-        {events.map(( key) => (
-          <span className="text-[#008854] text-sm">{key}</span>
-        ))}
-        </div>
-       )
-
-    }
-   
-  }
-
-}
-
-
-
 
 
 export default function CalendarComponent(){
 
-  type ValuePiece = Date | null
+  // type ValuePiece = Date | null
 
-  type Value = ValuePiece | [ValuePiece, ValuePiece]
+  // type Value = ValuePiece | [ValuePiece, ValuePiece]
 
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
 
@@ -262,7 +234,7 @@ export default function CalendarComponent(){
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const [value, onChange] = useState<Value>(new Date())
+  // const [value, onChange] = useState<Value>(new Date())
 
   const handleOnclick = (id: string|null) =>{
       setIsMenuOpen(!isMenuOpen);
@@ -273,12 +245,10 @@ export default function CalendarComponent(){
 
 
   return(
-    <div className="lg:inline-flex grid bg-gray-100 rounded-lg m-2 items-center justify-center">
-      
-      <div>
-        <div className="grid gap-2">
+    <div className="bg-gray-100 rounded-lg m-2 items-center justify-center p-1">
+        <div className="space-y-5">
           {GOLF_EVENTS.map((item)=>(
-            <div key={item.id} className=" flex gap-3 justify-between items-center p-1 m-2">
+            <motion.div key={item.id} layout whileHover={{ scale: 1.01, transition: {duration: 0.3 }}} className=" flex gap-3 justify-between items-center lg:p-5 p-3 m-10 bg-white rounded-lg">
 
               <div className="flex  gap-4">
                 <div className="relative bg-white inline-flex items-center justify-center w-10 h-10 overflow-hidden bg-neutral-tertiary rounded-full">
@@ -291,13 +261,21 @@ export default function CalendarComponent(){
                 </div> 
 
               </div>
+              <div>
+              <div className="hidden lg:flex lg:gap-4">
 
-              <div ref={menuRef as React.RefObject<HTMLDivElement>}>
+                <Button background="[#008854]" color="white" Icon={CalendarCheck} text="Book" />
+                <Button background="[#1f2937]" color="white" Icon={FaFilePdf} text="Internary" />
+
+              </div>
+
+              <div className="lg:hidden" ref={menuRef as React.RefObject<HTMLDivElement>}>
                 <FaEllipsisV onClick={() => handleOnclick(item.id)}  />
+              </div>
               </div>
 
               {isMenuOpen && selectedId===item.id && (
-                <div ref={menuRef as React.RefObject<HTMLDivElement>} className="fixed bg-[#1f2937] bottom-0 left-0 w-full h-1/2 z-30 rounded-lg p-4 overflow-scroll">
+                <div ref={menuRef as React.RefObject<HTMLDivElement>} className="fixed lg:hidden bg-[#1f2937] bottom-0 left-0 w-full h-1/2 z-30 rounded-lg p-4 overflow-scroll">
                   <div className="flex gap-4 justify-end">
                     <FaShare className="w-6 h-6 bg-white rounded-full p-1 text-[#1f2937] " />
                     <MdClose onClick={() => handleOnclick(item.id)} className="w-6 h-6 bg-white rounded-full p-1 text-[#1f2937] " />
@@ -356,20 +334,18 @@ export default function CalendarComponent(){
                     <div className="flex gap-3 w-full items-center justify-between p-1">
                         <Button background="[#008854]" color="" Icon={CalendarCheck} text="Book" />
                         <Button background="white" color="[#1f2937]" Icon={FaFilePdf} text="Internary" />
-                        {/* <Button background="[#F3B31A]" color="[#1f2937]" Icon={MdEmail} text="Inquire" />
-                        <Button background="[#FAECCC]" color="[#1f2937]" Icon={Share2} text="Share" /> */}
                     </div>
                   </div>
             </div>
           )}
 
-            </div>
+            </motion.div>
         ))}
         </div>
 
-      </div>
+    
 
-       <div className="p-4 m-2">
+       {/* <div className="p-4 m-2">
         <Calendar
          onChange={onChange}
          value={value}
@@ -377,7 +353,7 @@ export default function CalendarComponent(){
          tileContent = {CalendarTileContent}
         
         />
-      </div>
+      </div> */}
     </div>
   )
 }

@@ -1,7 +1,7 @@
 {
-  "name": "golfvibesfrontend",
+  "name": "golfvibes",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -23,7 +23,7 @@
     "i": "^0.3.7",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^1.25.0",
-    "motion": "^12.42.2",
+    "motion": "^12.43.0",
     "npm": "^10.9.9",
     "ogl": "^1.0.11",
     "passport-facebook": "^3.0.0",
