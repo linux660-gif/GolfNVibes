@@ -4,8 +4,26 @@
 @plugin "tailwindcss-motion";
 @plugin "tailwindcss-intersect";
 @import url("https://googleapis.com");
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: 'Roboto', ui-sans-serif. system-ui, sans-serif;
 }
+
+
+
+:root {
+  --background: #F9FBF8;
+}
+
+:root.dark {
+  --background: #1A2E26;
+
+}
+
+body {
+  background-color: var(--background);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
 

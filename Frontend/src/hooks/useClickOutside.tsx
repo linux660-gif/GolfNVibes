@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 
 export function useClickOutside(callback: () => void){
 
-    const ref = useRef<HTMLElement | null>(null);
+    const ref = useRef<HTMLDivElement | HTMLElement | null>(null);
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {

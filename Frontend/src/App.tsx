@@ -1,10 +1,12 @@
 import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import LayoutFooter from "./layout/Footer";
-import LayoutNavbar from "./layout/Navbar";
 import ObserverProvider from "./context/ObserverProvider";
 import { Oval } from "react-loader-spinner";
 import { ToastContainer } from "react-toastify";
+import { ThemeProvider } from "./context/ThemeContext";
+import Navbar from "./layout/Navbar";
+
 
 const Home = lazy(() => import("./pages/Home"));
 const PageNotFound = lazy(() => import("./pages/PageNotFound"));
@@ -47,15 +49,16 @@ function ScrollManager() {
 export default function App() {
   return (
     <ObserverProvider>
-      <div className="flex min-h-screen flex-col overflow-hidden bg-white!">
+      <ThemeProvider>
+      <div className="relative flex min-h-screen flex-col overflow-hidden">
         <BrowserRouter>
           <ScrollManager />
-          <LayoutNavbar />
+          <Navbar />
           <main className="flex-1">
             <Suspense fallback={<PageLoadingFallback />}>
               <Routes>
                 <Route path="/" element={<Home />} />
-                <Route path="/GolfHolidays/PlanMyTrip" element={<PlanTrip />} />
+                <Route path="/PlanMyTrip" element={<PlanTrip />} />
                 <Route path="/Tournaments" element={<Tournaments />} />
                 <Route path="/Club" element={<TheClub />} />
                 <Route path="/Gallery" element={<Gallery />} />
@@ -70,7 +73,10 @@ export default function App() {
           <LayoutFooter />
         </BrowserRouter>
         <ToastContainer position="top-right" theme="colored" autoClose={3000} />
+        <div className="fixed z-1000 bottom-20 right-0 ">
+        </div>
       </div>
+      </ThemeProvider>
     </ObserverProvider>
   );
 }
