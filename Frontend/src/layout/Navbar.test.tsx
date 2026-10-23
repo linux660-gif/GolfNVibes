@@ -1,5 +1,6 @@
-import { screen, render, within, cleanup } from '@testing-library/react'
-import { expect, it, describe, afterEach, vi, } from 'vitest'
+import { screen, render, within, cleanup, act, fireEvent } from '@testing-library/react'
+import { userEvent } from "@testing-library/user-event"
+import { expect, it, describe, afterEach, vi, beforeEach, } from 'vitest'
 import '@testing-library/jest-dom/vitest'
 import { MemoryRouter} from 'react-router-dom'
 
@@ -15,6 +16,30 @@ const EXPECTED_ITEMS = [
   { item: 'Partners', link: '/Partners' },
   { item: 'Contacts', link: '/ContactUs' },
 ]
+
+const ACTIVE_TEXT = 'relative hover:cursor-pointer font-medium transition focus:outline-none text-sm p-1 tracking-wide text-[#1A2E26] items-center p-2'
+const SOLID_BG = 'bg-[#025938]'
+const SOLID_BG_DARK = 'dark:bg-[#1A2E26]'
+
+const mocks = vi.hoisted(() => ({
+  navigate: vi.fn(),
+  clickOutside: undefined as undefined | (() => void),
+  clickOutsideRef: { current: null },
+}))
+
+
+
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom')
+  return { ...actual, useNavigate: () => mocks.navigate }
+});
+
+vi.mock('../hooks/useClickOutside', () => ({
+    useClickOutside: (handler: () => void) => {
+    mocks.clickOutside = handler
+    return mocks.clickOutsideRef
+  },
+}))
 
 vi.mock("motion/react", async () => {
 
@@ -62,7 +87,24 @@ vi.mock("motion/react", async () => {
 
 });
 
+function setScrollY(value: number) {
+  Object.defineProperty(window, 'scrollY', { configurable: true, writable: true, value })
+}
 
+const blockNavigation = (e: Event) => e.preventDefault()
+
+beforeEach(() => {
+  mocks.navigate.mockClear()
+  mocks.clickOutside = undefined
+  document.addEventListener('click', blockNavigation)
+})
+
+afterEach(() => {
+  document.removeEventListener('click', blockNavigation)
+  window.history.pushState({}, '', '/')
+  setScrollY(0)
+  vi.restoreAllMocks()
+})
 
 
 function renderNavbar(route = '/'){
@@ -78,7 +120,7 @@ afterEach(() => {
     cleanup();
 });
 
-describe("Navbar", () => {
+describe("Navbar Rendering", () => {
 
     it("renders the logo image with correct attrributes and route logo", () => {
         renderNavbar();
@@ -94,7 +136,6 @@ describe("Navbar", () => {
         renderNavbar()
 
         const links = screen.getAllByTestId("desktopNavs");
-        screen.debug();
 
         const hrefs = links.map((link) => link.getAttribute('href'))
 
@@ -130,86 +171,412 @@ describe("Navbar", () => {
 
 
 
-})
+});
+
+
+describe("Navbar active route HighLighting", () => {
+
+    it('highlights Home by default on "/"',() =>{
+        renderNavbar();
+
+        const home = screen.getByTestId('homeTab');
+
+        expect(home).toHaveClass(ACTIVE_TEXT);
+
+        expect(home.querySelector('[data-layout-id = "active-tab"]')).toBeInTheDocument();
+    });
+
+
+    it.each(EXPECTED_ITEMS)('highlights only "$item" when the path is $link', ({ link }) => {
+        window.history.pushState({}, '', link);
+        renderNavbar();
+
+        const navContainers = screen.getAllByTestId('desktopNavs');
+
+        navContainers.forEach((container) => {
+        const anchor = container.closest('a') || container.querySelector('a');
+        const href = anchor?.getAttribute('href');
+      
+        const button = container.querySelector('button') || anchor?.querySelector('button');
+        const activeTab = button?.querySelector('[data-layout-id="active-tab"]');
+
+        if (href === link) {
+            expect(button).toHaveClass(ACTIVE_TEXT);
+            expect(activeTab).toBeInTheDocument();
+        } else {
+            expect(button).not.toHaveClass(ACTIVE_TEXT);
+        }
+        });
+  });
+
+  it.each(['/tournament','/Tournament/', '/not-real-page'])('highlights nothing for "%s"',(invalidPath) => {
+        window.history.pushState({}, '', invalidPath)
+        renderNavbar();
+
+        const navContainers = screen.getAllByTestId('desktopNavs');
+    
+        navContainers.forEach((container) => {
+
+        const button = container.querySelector('button') || container.querySelector('a');
+        expect(button).not.toHaveClass(ACTIVE_TEXT);
+
+        const activeTab = button?.querySelector('[data-layout-id="active-tab"]')
+
+        if(activeTab){
+             expect(activeTab).not.toBeVisible();
+            
+        }
+    })
+});
+
+});
 
 
 
-// Here's the list for this Navbar only, grouped by what each test checks. Each line is written as a test name, so you can paste them in as `it.todo(...)` and fill them in one by one.
+describe('Navbar desktop navigation', () => {
 
-// ## 1. Rendering (the basics)
+     it.each(EXPECTED_ITEMS)('navigates to ("$link") when "$item" is clicked', async ({item, link })=> {
+        window.history.pushState({}, '', link);
 
-// - renders the logo image with the correct `src` and `alt="GNV Logo"`
-// - logo is wrapped in a link to `/`
-// - renders all 8 desktop nav items
-// - desktop items appear in the right order
-// - each desktop item links to the right `href`
-// - each desktop label appears twice (the hover roll effect uses a duplicate)
-// - renders the "Book a trip" button
-// - renders the mobile toggle icon
-// - mobile menu is not in the document on first render
+        const user = userEvent.setup();
 
-// ## 2. Active page highlighting
+        renderNavbar();
 
-// - Home is highlighted when the path is `/`
-// - each of the other 7 items is highlighted when the path matches its link (try `it.each`)
-// - only one item is highlighted at a time
-// - highlighted item has the dark text and the white background indicator
-// - non-highlighted items have the white text and no indicator
-// - nothing is highlighted on an unknown path like `/xyz`
-// - nothing is highlighted on `/about` (lowercase) or `/About/` (trailing slash), since the match is strict
+        const navButton = screen.getByRole('button', {name: new RegExp(item, 'i')});
 
-// *Tricky part:* the component reads `location.pathname`, not React Router, so you set the path with `window.history.pushState`.
+        await user.click(navButton);
 
-// ## 3. Desktop clicks
+        expect(navButton).toHaveClass(ACTIVE_TEXT);
 
-// - clicking each nav item calls `navigate` with that item's link
-// - `navigate` is called exactly once per click
-// - `navigate` is not called on render or hover
-// - clicking one item doesn't call `navigate` with a different link
+        const activeTab = navButton.querySelector('[data-layout-id="active-tab"]');
+        
+        expect(activeTab).toBeInTheDocument();
+       
 
-// *Tricky part:* mock `useNavigate` so you can check the calls.
+     });
 
-// ## 4. Mobile menu open and close
+    it.each(EXPECTED_ITEMS)('calls navigate("$link") when "$item" is clicked', async ({item, link }) => {
+        const user = userEvent.setup()
+        renderNavbar()
 
-// - clicking the toggle opens the menu
-// - the open menu shows all 8 items, in order, with correct hrefs
-// - there is a separator line under each item (8 `hr`s)
-// - clicking the toggle again closes the menu
-// - the toggle icon changes between menu and close when opened (hard to assert, since the icons have no labels)
-// - the menu can be reopened after closing
-// - clicking outside closes the menu
-// - clicking outside does nothing when the menu is already closed
-// - clicking a mobile link doesn't call `navigate` (they're plain anchors)
+        const navButton = screen.getByRole('button', { name: new RegExp(item, 'i') })
 
-// *Tricky part:* `useClickOutside` is your own hook. Either mock it and call the handler it received, or test the real behavior with `user.click(document.body)`. Mocking is simpler to start with.
+        await user.click(navButton);
 
-// ## 5. Background on scroll
+        expect(mocks.navigate).toHaveBeenCalledTimes(1)
+        expect(mocks.navigate).toHaveBeenCalledWith(link)
+  });
 
-// - background is transparent on first render
-// - background becomes solid after a scroll event
-// - background is solid while the mobile menu is open, even without scrolling
-// - background stays solid after scrolling, even after the menu closes
-// - background is solid when both scrolled and open
 
-// *Tricky part:* use `fireEvent.scroll(window)`. Check the `bg-[#025938]` class on the outer `<nav>`.
+  it('does not navigate when the page is merely rendered or hovered', async () => {
 
-// ## 6. Bugs to catch (tests that describe how it *should* work)
+    const user = userEvent.setup();
 
-// - active item follows the router location instead of `window.location`
-// - background returns to transparent when scrolled back to the top
-// - scroll listener is registered once, not on every render
-// - scroll listener is removed when the component unmounts
-// - no `<button>` is nested inside an `<a>`
-// - the mobile toggle can be found as a button with a label like "menu"
-// - "Book a trip" actually goes somewhere (it currently has no `href` or `onClick`)
+    renderNavbar();
 
-// *Tip:* vitest's `it.fails` lets these sit in the suite without turning it red. They flip to failing once you fix the bug.
+    const aboutButton = screen.getByRole('button',{name: /about/i});
 
-// ## 7. Extra ideas once you're comfortable
+    await user.hover(aboutButton);
 
-// - the toggle is reachable and operable by keyboard (Tab, Enter)
-// - renders without crashing inside a `MemoryRouter`
-// - unmounting doesn't throw
-// - clicking the logo link goes to `/`
+    expect(mocks.navigate).not.toHaveBeenCalled();
 
-// If you'd like a starting point, try section 2 first. It's small and uses `it.each`, which is a useful pattern to learn. Paste what you write and I'll review it.
+    const homeButton = screen.getByRole('button',{name: /home/i});
+
+    await user.hover(homeButton);
+
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  });
+
+});
+
+
+describe('Navbar mobile menu',()=> {
+
+     it('opens when the toggle is clicked', async () => {
+
+        const user = userEvent.setup();
+
+        renderNavbar();
+
+        const mobileButton = screen.getByTestId('openMobileNav');
+
+        await user.click(mobileButton);
+
+        const mobileContainer = screen.getByTestId('mobileNav');
+
+        expect(mobileContainer).toBeInTheDocument();
+
+     });
+
+
+     it('lists every nav item with the right href, in order, when open', async () => {
+
+        const user = userEvent.setup();
+
+        renderNavbar();
+
+        const mobileButton = screen.getByTestId('openMobileNav');
+
+        await user.click(mobileButton);
+
+        const links = screen.getAllByTestId("mobileNavItems")
+
+        const hrefs = links.map((link) => link.getAttribute('href'))
+
+        expect(hrefs).toEqual(EXPECTED_ITEMS.map((i) => i.link));
+
+        const contents = links.map((link) => link.textContent);
+
+        expect(contents).toEqual(EXPECTED_ITEMS.map((i) => i.item));
+
+     });
+
+
+    it('renders a separator under each mobile item', async () => {
+        const user = userEvent.setup()
+
+        renderNavbar()
+
+        const mobileButton = screen.getByTestId('openMobileNav');
+
+        await user.click(mobileButton);
+
+        const mobileContainer = screen.getByTestId('mobileNav');
+
+
+        expect(mobileContainer!.querySelectorAll('hr')).toHaveLength(EXPECTED_ITEMS.length)
+  });
+
+
+  it('closes when the close button is clicked', async () => {
+    const user = userEvent.setup()
+    
+    renderNavbar()
+
+    
+    const mobileButton = screen.getByTestId('openMobileNav');
+
+    await user.click(mobileButton);
+
+    const mobileContainer = screen.getByTestId('mobileNav');
+
+    const closeMobileButton = screen.getByTestId('closeMobileNav');
+
+    await user.click(closeMobileButton);
+
+    expect(mobileContainer).not.toBeInTheDocument()
+  });
+
+
+  it('closes when the toggle is clicked a second time', async () => {
+    const user = userEvent.setup()
+    
+    renderNavbar()
+    
+    const mobileButton = screen.getByTestId('navigateInMobile');
+
+    await user.click(mobileButton)
+
+    const mobileContainer = screen.getByTestId('mobileNav');
+
+    expect(mobileContainer).toBeInTheDocument()
+
+    await user.click(mobileButton)
+    
+     expect(mobileContainer).not.toBeInTheDocument()
+  });
+
+
+  it('closes when the click-outside handler fires', async () => {
+   const user = userEvent.setup();
+    
+    renderNavbar();
+    
+    const mobileButton = screen.getByTestId('navigateInMobile');
+
+    await user.click(mobileButton);
+
+    const mobileContainer = screen.getByTestId('mobileNav');
+
+    expect(mobileContainer).toBeInTheDocument();
+
+    act(() => mocks.clickOutside?.());
+
+    expect(mobileContainer).not.toBeInTheDocument();
+
+  });
+
+   it('can be reopened after being closed', async () => {
+
+    const user = userEvent.setup();
+    
+    renderNavbar();
+    
+    const mobileButton = screen.getByTestId('openMobileNav');
+
+    await user.click(mobileButton);
+
+    expect(screen.getByTestId('mobileNav')).toBeInTheDocument();
+
+    act(() => mocks.clickOutside?.());
+
+    expect(screen.queryByTestId('mobileNav')).not.toBeInTheDocument();
+
+    const openButton = screen.getByTestId('openMobileNav');
+
+    await user.click(openButton);
+
+    expect(screen.getByTestId('mobileNav')).toBeInTheDocument();
+   
+  });
+
+  it('does not call navigate for mobile links (they are plain anchors)', async () => {
+
+    const user = userEvent.setup();
+    
+    renderNavbar();
+
+    const mobileButton = screen.getByTestId('openMobileNav');
+
+    await user.click(mobileButton);
+
+    const links = screen.getAllByTestId("mobileNavItems");
+
+    await user.click(links[0]);
+
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  });
+
+});
+  
+describe('Navbar background', () => {
+    it('is transparent at the top of the page with the menu closed', () => {
+
+        renderNavbar()
+
+        expect(screen.getByTestId("rootNav")).not.toHaveClass(SOLID_BG);
+
+        expect(screen.getByTestId("rootNav")).not.toHaveClass(SOLID_BG_DARK);
+    })
+
+    it('becomes solid once the page is scrolled', () => {
+
+        renderNavbar();
+
+        setScrollY(200);
+
+        fireEvent.scroll(window);
+
+        expect(screen.getByTestId("rootNav")).toHaveClass(SOLID_BG, SOLID_BG_DARK)
+    })
+
+    it('is solid while the mobile menu is open, even when not scrolled', async () => {
+
+        const user = userEvent.setup();
+    
+        renderNavbar();
+
+        await user.click(screen.getByTestId("navigateInMobile"));
+
+        expect(screen.getByTestId("rootNav")).toHaveClass(SOLID_BG, SOLID_BG_DARK);
+
+    });
+
+    it('stays solid after scrolled, even once the menu is closed', async () => {
+        const user = userEvent.setup()
+    
+        renderNavbar();
+    
+        setScrollY(200);
+    
+        fireEvent.scroll(window);
+
+        await user.click(screen.getByTestId("navigateInMobile"));
+    
+        await user.click(screen.getByTestId("navigateInMobile"));
+
+        expect(screen.getByTestId('rootNav')).toHaveClass(SOLID_BG);
+    });
+
+    it('is solid when the menu is open and the page is scrolled', async () => {
+
+        const user = userEvent.setup();
+    
+        renderNavbar();
+
+        setScrollY(200);
+
+        fireEvent.scroll(window);
+
+        await user.click(screen.getByTestId("navigateInMobile"));
+
+        expect(screen.getByTestId("rootNav")).toHaveClass(SOLID_BG, SOLID_BG_DARK)
+    });
+
+});
+
+describe('Navbar known issues', () => {
+  it.fails('highlights the active item from the router location, not window.location', () => {
+
+    renderNavbar('/Gallery');
+
+    expect(screen.getByRole('button', { name: /gallery/i})).toHaveClass(ACTIVE_TEXT)
+  })
+
+
+
+  it.fails('returns to transparent when scrolled back to the top', () => {
+    renderNavbar();
+
+    setScrollY(200);
+
+    fireEvent.scroll(window);
+
+    setScrollY(0);
+
+    fireEvent.scroll(window);
+
+    expect(screen.getByTestId("rootNav")).not.toHaveClass(SOLID_BG)
+  });
+
+  it.fails('registers the scroll listener once, not on every render', () => {
+
+    const addSpy = vi.spyOn(window, 'addEventListener');
+
+    const { rerender } = renderNavbar();
+
+    rerender(
+      <MemoryRouter>
+        <Navbar />
+      </MemoryRouter>,
+    )
+
+    const scrollRegistrations = addSpy.mock.calls.filter(([type]) => type === 'scroll');
+
+    expect(scrollRegistrations).toHaveLength(1);
+
+  });
+
+  it.fails('removes the scroll listener when unmounted', () => {
+    const removeSpy = vi.spyOn(window, 'removeEventListener')
+    const { unmount } = renderNavbar()
+
+    unmount()
+
+    expect(removeSpy.mock.calls.some(([type]) => type === 'scroll')).toBe(true)
+  });
+
+  it.fails('does not nest a <button> inside an <a>', () => {
+    
+    renderNavbar()
+
+    expect(screen.getByTestId('desktopContainer').querySelector('a button')).toBeNull()
+  });
+
+  it.fails('exposes the mobile menu toggle as a labelled button', () => {
+    renderNavbar()
+
+    expect(screen.getByRole('button', { name: /menu/i })).toBeInTheDocument()
+  });
+
+});

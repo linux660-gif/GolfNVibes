@@ -7,14 +7,14 @@ import { BsArrowUpRightCircleFill } from 'react-icons/bs';
 
 
 const navbarItems = [
-  { id: '1', item: "Home", link: "/" },
-  { id: '2', item: "About Us", link: "/About" },
-  { id: '3', item: "Plan My Trip", link: "/PlanMyTrip" },
-  { id: '4', item: "Events & Tournaments", link: "/Tournaments" },
-  { id: '5', item: "The Club", link: "/Club" },
-  { id: '6', item: "Gallery", link: "/Gallery" },
-  { id: '7', item: "Partners", link: "/Partners" },
-  { id: '8', item: "Contacts", link: "/ContactUs" },
+  { id: '1', item: "Home", link: "/", testId:"homeTab" },
+  { id: '2', item: "About Us", link: "/About", testId:"aboutTab" },
+  { id: '3', item: "Plan My Trip", link: "/PlanMyTrip",testId:"tripTab" },
+  { id: '4', item: "Events & Tournaments", link: "/Tournaments",testId:"tournamentTab" },
+  { id: '5', item: "The Club", link: "/Club", testId:"clubTab" },
+  { id: '6', item: "Gallery", link: "/Gallery",testId:"galleryTab" },
+  { id: '7', item: "Partners", link: "/Partners", testId:"partnerTab" },
+  { id: '8', item: "Contacts", link: "/ContactUs", testId:"contactTab" },
 ];
 
 
@@ -63,7 +63,7 @@ export default function Navbar(){
 
  
   return(
-    <nav className={`fixed lg:place-self-center  lg:mt-2 p-2 lg:rounded-full flex  justify-between content-baseline gap-8 items-center z-50 top-0 lg:w-auto w-full ${isScrolled || isOpen ? "dark:bg-[#1A2E26] bg-[#025938]":""} `}>
+    <nav data-testid = 'rootNav' className={`fixed lg:place-self-center  lg:mt-2 p-2 lg:rounded-full flex  justify-between content-baseline gap-8 items-center z-50 top-0 lg:w-auto w-full ${isScrolled || isOpen ? "dark:bg-[#1A2E26] bg-[#025938]":""} `}>
       <div>
         <a href='/'>
         <img
@@ -79,14 +79,14 @@ export default function Navbar(){
         
       </div>
 
-      <div  className="hidden lg:flex gap-6 justify-between items-center perspective-distant">
+      <div data-testid= "desktopContainer"  className="hidden lg:flex gap-6 justify-between items-center perspective-distant">
         {navbarItems.map((navItem) =>{
           const isSelected = location.pathname === navItem.link;
 
          return (
       
           <a data-testid="desktopNavs"   key={navItem.id} href={navItem.link}>
-          <button  key={navItem.id} onClick={() => navigate(navItem.link)}  className={`relative  hover:cursor-pointer font-medium transition focus:outline-none  text-sm  p-1 tracking-wide ${isSelected ? 'text-[#1A2E26] items-center p-2' : 'text-[#FFFFFF]'}`}>
+          <button data-testid = {navItem.testId}  key={navItem.id} onClick={() => navigate(navItem.link)}  className={`relative  hover:cursor-pointer font-medium transition focus:outline-none  text-sm  p-1 tracking-wide ${isSelected ? 'text-[#1A2E26] items-center p-2' : 'text-[#FFFFFF]'}`}>
              {isSelected &&(
                 <motion.div
                 className="absolute justify-center inset-0 bg-white rounded-4xl -z-10"
@@ -112,11 +112,11 @@ export default function Navbar(){
       </button>
       </a>
 
-      <div data-testid ="navigateInMoble" onClick={() => setIsOpen(!isOpen)} className='relative lg:hidden justify-between'>
+      <div data-testid ="navigateInMobile" onClick={() => setIsOpen(!isOpen)} className='relative lg:hidden justify-between'>
         {isOpen ? (
-          <AiOutlineClose className='text-white h-10 w-7' />
+          <AiOutlineClose data-testid = 'closeMobileNav' className='text-white h-10 w-7' />
         ) : (
-          <AiOutlineMenu className='text-white h-10 w-7' />
+          <AiOutlineMenu data-testid ='openMobileNav'  className='text-white h-10 w-7' />
         )
           }     
       </div>
@@ -132,7 +132,7 @@ export default function Navbar(){
             return(
 
               <motion.nav variants={navLinkVariants}  initial='hidden' animate='visible' exit='exit' className='text-left text-white grid gap-2'>
-                <a href={navItem.link}>
+                <a data-testid = 'mobileNavItems' href={navItem.link}>
                 <div  className='flex justify-between'>
                   <p>{navItem.item}</p>
                   <BsArrowUpRightCircleFill />
