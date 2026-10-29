@@ -4,6 +4,15 @@
 .vscode
 .idea
 .pytest_cache
+Backend/.idea
+Backend/.vscode
+Backend/.pytest_cache
+Frontend/.idea
+Frontend/.vscode
+Frontend/node_modules
+
+
+
 
 
 
