@@ -3,7 +3,7 @@ from sqlalchemy import select
 import logging
 
 from app.db.database import  get_db
-from app.schemas.mpesa_schema import MpesaCallbackPayload,MpesaPayload
+from Payments.app.schemas.mpesa_schema import MpesaCallbackPayload
 from app.models.payments import MpesaPayment,TournamentPayment
 from app.clients.mpesa import MpesaClient
 

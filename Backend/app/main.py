@@ -14,7 +14,6 @@ limiter = Limiter(key_func=get_remote_address)
 from app.routers import (
     inquiries,
     newsletter,
-    paypal,
     trip,
     members,
     email,
@@ -29,6 +28,7 @@ from app.routers import (
     users,
     payment
 )
+from Payments.app.routes import paypal
 from app.db.database import Base, engine
 from app.core.config import settings
 from app.core.logging_config import setup_logging

@@ -1,0 +1,13 @@
+httpx
+fastapi[standard]
+pydantic
+sqlalchemy
+pytest
+redis
+slowapi
+fastapi-mail
+asyncpg
+pwdlib[argon2]
+PyJWT
+uvicorn
+alembic

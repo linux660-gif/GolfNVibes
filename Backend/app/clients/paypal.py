@@ -40,14 +40,14 @@ class PayPalClient:
             return response.json()["access_token"]
 
         except httpx.HTTPStatusError as e:
-            logger.error("Failed to Authenticate to PayPal")
+            logger.error(f"Failed to Authenticate to PayPal: {e.response.text}")
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
                 detail=f"PayPal authentication failed: {e.response.text}",
             )
 
         except httpx.RequestError as e:
-            logger.error("An error occurred while connecting to PayPal")
+            logger.error(f"An error occurred while connecting to PayPal: {e}")
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail=f"Unable to connect to PayPal",
@@ -110,3 +110,7 @@ class PayPalClient:
                     status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                     detail="Unable to connect to PayPal.",
                 )
+
+
+if __name__ == "__main__":
+    client = PayPalClient()
