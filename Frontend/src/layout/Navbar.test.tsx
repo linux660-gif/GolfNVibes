@@ -164,7 +164,7 @@ describe("Navbar Rendering", () => {
 
     const button = screen.getByTestId('rightNavButton')
 
-    expect(button.textContent).toEqual('Book a trip');
+    expect(button.textContent).toEqual('Book Event');
 
     expect(button.closest('a')).toHaveAttribute('href', '/Tournaments');
   });

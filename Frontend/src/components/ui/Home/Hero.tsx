@@ -1,12 +1,13 @@
-import { Button } from "flowbite-react";
+import Button from "../../common/Button";
 import { ArrowUpRight } from "lucide-react";
 import Typewriter from "typewriter-effect";
 
-export default function GNVHero() {
+export default function Hero() {
   return (
-    <div className="relative w-full h-[70dvh] sm:h-[80dvh] lg:h-[85dvh] min-h-125 max-h-225 overflow-hidden bg-black">
+    <div className="relative w-full h-[70dvh] sm:h-[80dvh] lg:h-screen min-h-125 max-h-225 overflow-hidden bg-black">
       <div className="relative w-full h-full">
         <video
+          data-testid="hero-video"
           className="absolute inset-0 w-full h-full object-cover"
           autoPlay
           muted
@@ -27,7 +28,7 @@ export default function GNVHero() {
           />
         </video>
         <div className="absolute inset-0 bg-black/50" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-white px-6 sm:px-12 md:px-16 lg:px-24 pb-20 sm:pb-24 lg:pb-32 select-none z-20">
+        <div className="absolute inset-0 flex flex-col gap-4 items-center justify-center text-white px-6 sm:px-12 md:px-16 lg:px-24 pb-24 lg:pb-3 select-none z-20">
           <h1 className="flex flex-col items-center text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-light tracking-wider leading-tight text-center">
             <span className="pt-20">Where Golf, Travel &</span>
             <span className="mb-3 sm:mb-4 animate-fade-in-down lg:flex">
@@ -47,24 +48,20 @@ export default function GNVHero() {
               />
             </span>
           </h1>
-          <p className="max-w-xl text-center text-sm sm:text-base md:text-lg text-gray-200 leading-relaxed lg:line-clamp-3 line-clamp-none">
+          <p className="max-w-xl tracking-widest text-center text-sm sm:text-base md:text-lg text-gray-200  leading-relaxed lg:line-clamp-3 line-clamp-none">
             Experience world-class golf holidays, unforgettable tournaments and
             a vibrant community of golfers who share your passion for the game.
           </p>
           <div className="pt-6 sm:pt-8 flex flex-wrap gap-4 sm:gap-6">
-            <Button
-              href="/GolfHolidays/PlanMyTrip"
-              className="bg-white! flex gap-2 h-12 w-full font-semibold text-base text-black cursor-pointer rounded-2xl lg:w-45 mt-1 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-            >
-              Plan My Trip
-              <ArrowUpRight color="black" size={20} />
-            </Button>
-            <Button
-              href="/Club"
-              className="bg-transparent! flex gap-2 h-12 font-semibold text-base text-white border cursor-pointer rounded-2xl lg:w-45 w-full mt-1 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-            >
-              Apply Membership
-            </Button>
+            <a href="/GolfHolidays/PlanMyTrip">
+              <Button className="flex gap-2 text-white bg-[#1f2937]">
+                Plan My Trip
+                <ArrowUpRight size={20} />
+              </Button>
+            </a>
+            <a href="/Club">
+              <Button className="">Apply Membership</Button>
+            </a>
           </div>
         </div>
       </div>

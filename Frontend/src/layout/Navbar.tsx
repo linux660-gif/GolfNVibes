@@ -68,7 +68,7 @@ export default function Navbar(){
         <a href='/'>
         <img
         src="https://golfnvibes.com/uploads/media/images/logo.png"
-        className="h-10 w-auto rounded-full "
+        className="h-12 w-auto rounded-full "
         alt="GNV Logo"
         loading="eager"
         decoding="async"
@@ -95,7 +95,7 @@ export default function Navbar(){
                 />
             )}
         
-            <motion.span initial="initial" whileHover="hover" className="relative block overflow-hidden cursor-pointer">
+            <motion.span initial="initial" whileHover="hover" whileTap={{scale:0.9}} className="relative block overflow-hidden cursor-pointer">
                 <motion.span variants={{initial: { y: "0%" },hover: { y: "100%" }}} transition={{ duration: 0.3, ease: [0.33, 1, 0.68, 1] }} className="block">{navItem.item}</motion.span>
                  <motion.span variants={{initial: { y: "-100%" },hover: { y: "0%"}} } transition={{ duration: 0.3, ease: [0.33, 1, 0.68, 1] }} className="absolute inset-0 block">{navItem.item}</motion.span>
             </motion.span>
@@ -107,9 +107,9 @@ export default function Navbar(){
       </div>
      
       <a href='/Tournaments' className="text-xs">
-      <button data-testid='rightNavButton' className="z-10 hidden lg:block items-center p-2 bg-[#1f2937] dark:bg-[#C5A038] rounded-full text-[#F9FBF8]">
-          Book a trip
-      </button>
+      <motion.button whileHover={{ scale: 1.05, transition: {duration: 1}}} whileTap={{scale: 0.9}} data-testid='rightNavButton' className="z-10 hidden lg:block items-center p-3 bg-[#1f2937] dark:bg-[#C5A038] rounded-full text-white cursor-pointer">
+          Book Event
+      </motion.button>
       </a>
 
       <div data-testid ="navigateInMobile" onClick={() => setIsOpen(!isOpen)} className='relative lg:hidden justify-between'>
