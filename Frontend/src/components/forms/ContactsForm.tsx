@@ -42,11 +42,12 @@ export default function Contacts({ topic }: { topic: string }) {
   });
   const onSubmit = async (data: ContactData) => {
       const submissionPromise = api.post("/inquiry/", data);
-      await toast.promise(submissionPromise, {
+      console.log(data)
+       await toast.promise(submissionPromise, {
         pending: "Submitting Your Request ....",
-        success: "Message Successfully Submitted",
-        error: "Something went wrong. Please try again.",
-      });
+         success: "Message Successfully Submitted",
+         error: "Something went wrong. Please try again.",
+       });
   };
   const errorclass = "mt-1.5 text-xs text-red-500";
   return (
